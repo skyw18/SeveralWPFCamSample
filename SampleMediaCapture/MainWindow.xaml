@@ -26,5 +26,6 @@
             <TextBlock Grid.Column="4" x:Name="tbRecord" Text="" Foreground="Red" FontSize="20" VerticalAlignment="Center" HorizontalAlignment="Center"/>
         </Grid>
         <Image Grid.Row="1" Name="imgPreview"/>
+
     </Grid>
 </Window>

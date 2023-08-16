@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SampleCaptura", "SampleCapt
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SampleCameraNet", "SampleCameraNet\SampleCameraNet.csproj", "{4B04FE41-40E0-418F-BFBE-75B139F38588}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SampleWebview", "SampleWebview\SampleWebview.csproj", "{297DE187-3CA6-46AC-978D-6796B1CF0B02}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -61,6 +63,14 @@ Global
 		{4B04FE41-40E0-418F-BFBE-75B139F38588}.Release|Any CPU.Build.0 = Release|Any CPU
 		{4B04FE41-40E0-418F-BFBE-75B139F38588}.Release|x86.ActiveCfg = Release|Any CPU
 		{4B04FE41-40E0-418F-BFBE-75B139F38588}.Release|x86.Build.0 = Release|Any CPU
+		{297DE187-3CA6-46AC-978D-6796B1CF0B02}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{297DE187-3CA6-46AC-978D-6796B1CF0B02}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{297DE187-3CA6-46AC-978D-6796B1CF0B02}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{297DE187-3CA6-46AC-978D-6796B1CF0B02}.Debug|x86.Build.0 = Debug|Any CPU
+		{297DE187-3CA6-46AC-978D-6796B1CF0B02}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{297DE187-3CA6-46AC-978D-6796B1CF0B02}.Release|Any CPU.Build.0 = Release|Any CPU
+		{297DE187-3CA6-46AC-978D-6796B1CF0B02}.Release|x86.ActiveCfg = Release|Any CPU
+		{297DE187-3CA6-46AC-978D-6796B1CF0B02}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

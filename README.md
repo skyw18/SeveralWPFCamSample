@@ -183,3 +183,26 @@
 
 
 
+-----
+
+### SampleWebview
+
+使用Webview2控件，在前端通过原生JS配合RecordRTC实现控制摄像头，录像和截图并保存到本地的实例，附带一些摄像头样式。
+
+
+
+##### 项目说明
+
+1. 使用webview2控件实现，摄像机相关代码以前端方式通过JS实现，数据通过json传给后端，C#主要在后台进行保存视频和图片工作
+2. 项目为.Net Framework，应该可以适用于.Net6。
+3. 前端无法获取相机支持的分辨率和帧数列表，但是可以指定一个理想值，来设定最高分辨率，可以通过别的项目来获取分辨率列表，再指定
+4. 图片和视频输出到执行文件所在目录下的"_SampleWebview"子目录之中
+5. 使用simplejson处理json
+
+
+
+##### 参考文档
+
+> Webview2微软官方说明： https://learn.microsoft.com/zh-cn/microsoft-edge/webview2/get-started/wpf    
+>
+> RecordRTC：https://github.com/muaz-khan/RecordRTC   MIT协议

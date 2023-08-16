@@ -113,10 +113,10 @@ namespace SampleOpenCVSharp
             {
                 Directory.CreateDirectory(outPath);
             }
-
+            string fileName = DateTime.Now.ToString("yyMMdd_HH_mm_ss_") + imgWidth.ToString() + "x" + imgHeight.ToString() + ".avi";
             // Read movie frames and write them to VideoWriter 
-            // XVID对应输出avi   HEVC 对应mp4 但输出有问题  
-            videoWriter = new VideoWriter(outPath + "\\_output.avi", FourCC.XVID, capture.Fps, dSize);
+            // XVID对应输出avi   HEVC 对应mp4 但输出有问题    h264 输出mkv 但输出有问题
+            videoWriter = new VideoWriter(outPath + "\\" + fileName, FourCC.XVID, capture.Fps, dSize);
             using (Mat frame = new Mat())
             using (Mat gray = new Mat())
             using (Mat canny = new Mat())
