@@ -5,8 +5,6 @@
 
 
 
-
-
 ---
 
 ### SampleOpenCVSharp
@@ -206,3 +204,44 @@
 > Webview2微软官方说明： https://learn.microsoft.com/zh-cn/microsoft-edge/webview2/get-started/wpf    
 >
 > RecordRTC：https://github.com/muaz-khan/RecordRTC   MIT协议
+
+
+
+-----
+
+### SampleMediaCaptureNet
+
+与SampleMediaCapture项目类似，使用微软UWP的MediaCapture类实现控制webcam，选择分辨率，录像截图的示例，适用于.Net Framework，与SampleMediaCapture项目的区别是无需使用MediaCaptureWPF库，直接使用微软官方的XamlHost控件
+
+
+
+##### 项目说明
+
+1. 项目为.Net Framework，代码只适用于.Net Framework
+
+2. 新建项目，选择WPF应用程序:用于创建.NET WPF应用程序的项目，选择.Net8.0框架
+
+3. 在 工具 -> Nuget包管理器 -> 程序包管理器设置 -> 常规 之中将默认包管理器模式改为 PackageReference
+
+4. 通过nuget安装Microsoft.Toolkit.Wpf.UI.XamlHost、Microsoft.Windows.SDK.Contracts这两个包
+
+5. 修改csproj文件，在PropertyGroup标签内增加下面三行：
+
+   ```xml
+   <LangVersion>latest</LangVersion>
+   <ApplicationManifest>app.manifest</ApplicationManifest>
+   <PlatformTarget>x64</PlatformTarget>
+   ```
+
+5. 修改<TargetFramework>标签内容为net481，即.NET Framework 4.8.1
+6. 图片和视频输出到"我的图片\\\_SampleMediaCaptureNet"，因为MediaCapture类移植自UWP，故此只能对我的图片目录进行读写
+
+
+
+##### 参考文档：
+
+> 微软官方实例  https://github.com/microsoft/Windows-universal-samples/tree/main/Samples/CameraResolution
+>
+> .NET 摄像头采集及多种方案对比 https://www.cnblogs.com/mq0036/p/18388862
+>
+> CameraCaptureDemo https://github.com/kybs00/CameraCaptureDemo/tree/master
