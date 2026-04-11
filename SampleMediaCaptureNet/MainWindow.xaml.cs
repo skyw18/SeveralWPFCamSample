@@ -203,7 +203,7 @@ namespace SampleMediaCaptureNet
         private bool isRecording = false;
         private string recordState = "";
 
-        private InMemoryRandomAccessStream _randomAccessStream;
+
 
 
         /// <summary>
@@ -272,6 +272,94 @@ namespace SampleMediaCaptureNet
 
 
                 //MessageBox.Show("视频已保存在'我的图片\_SampleMediaCaptureNet'之中");
+            }
+        }
+
+
+        private InMemoryRandomAccessStream _randomAccessStream;
+
+        /// <summary>
+        /// 另一种录像代码的实现方式，使用stream流，可以保存为文件
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private async void RecordByStream(object sender, RoutedEventArgs e)
+        {
+            if (!isRecording)
+            {
+                try
+                {
+                    // 2. 设置要录制的数据流
+                    var randomAccessStream = _randomAccessStream = new InMemoryRandomAccessStream();
+                    // 3. 配置录制的视频设置
+                    var mediaEncodingProfile = MediaEncodingProfile.CreateMp4(VideoEncodingQuality.Auto);
+                    // 4. 开始录制
+                    await _mediaCapture.StartRecordToStreamAsync(mediaEncodingProfile, randomAccessStream);
+
+                    /*
+                    var picturesLibrary = await StorageLibrary.GetLibraryAsync(KnownLibraryId.Pictures);
+
+                    // Fall back to the local app storage if the Pictures Library is not available
+                    cFolder = picturesLibrary.SaveFolder ?? ApplicationData.Current.LocalFolder;
+
+                    // Create storage file in Video Library
+                    var videoFile = await cFolder.CreateFileAsync("_SampleMeidaCaptureOut\\" + FileName, CreationCollisionOption.GenerateUniqueName);
+
+                    // 根据需要选择不同视频输出格式，别忘记改上面的扩展名
+                    //var encodingProfile = MediaEncodingProfile.CreateMp4(VideoEncodingQuality.Auto); //h.264
+                    var encodingProfile = MediaEncodingProfile.CreateAvi(VideoEncodingQuality.Auto);
+                    //var encodingProfile = MediaEncodingProfile.CreateWmv(VideoEncodingQuality.Auto);
+                    //var encodingProfile = MediaEncodingProfile.CreateHevc(VideoEncodingQuality.Auto); //h.265
+
+                    await mCaptue.StartRecordToStorageFileAsync(encodingProfile, videoFile);
+
+                    startTime = DateTime.Now;
+                    recorderTimer.Start();
+                    */
+
+                    //更改UI内容
+                    btnRecord.Content = "停止录像";
+                    isRecording = true;
+                    recordState = "正在录像 ";
+                }
+                catch (Exception ex)
+                {
+                    // File I/O errors are reported as exceptions.
+                }
+            }
+            else
+            {
+                // Reflect the changes in UI and stop recording
+                recordState = "录像停止 ";
+                btnRecord.Content = "开始录像";
+                isRecording = false;
+
+                //获取当前分辨率
+                var props = (VideoEncodingProperties)_mediaCapture.VideoDeviceController.GetMediaStreamProperties(MediaStreamType.VideoPreview);
+                string tmpResolution = props.Width.ToString() + "x" + props.Height.ToString();
+
+                string FileName = DateTime.Now.ToString("yyMMdd_HH_mm_ss_") + tmpResolution + ".mp4";
+                // 停止录制
+                await _mediaCapture.StopRecordAsync();
+                // 处理录制后的数据,保存至"C:\Users\XXX\Videos\RecordedVideo.mp4"
+                var storageFolder = Windows.Storage.KnownFolders.VideosLibrary;
+                var file = await storageFolder.CreateFileAsync(FileName, Windows.Storage.CreationCollisionOption.GenerateUniqueName);
+                using var fileStream = await file.OpenAsync(Windows.Storage.FileAccessMode.ReadWrite);
+                await RandomAccessStream.CopyAndCloseAsync(_randomAccessStream.GetInputStreamAt(0), fileStream.GetOutputStreamAt(0));
+                _randomAccessStream.Dispose();
+
+                /*
+                recorderTimer.Stop();
+                await mCaptue.StopRecordAsync();
+
+                TimeSpan temp = TimeSpan.FromTicks(DateTime.Now.Ticks - startTime.Ticks);
+                tbRecord.Text = recordState + string.Format("{0:00}:{1:00}:{2:00}", temp.Minutes, temp.Seconds, temp.Milliseconds / 10);
+
+                cbVideo.IsEnabled = true;
+                btnPhoto.IsEnabled = true;
+                */
+
+                //MessageBox.Show("视频已保存在'我的图片\_SampleMediaCapture'之中");
             }
         }
 

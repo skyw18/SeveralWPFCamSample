@@ -1,8 +1,11 @@
-﻿using System;
+﻿using MediaCaptureWPF;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
+using System.Timers;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -12,14 +15,13 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using MediaCaptureWPF;
+using Windows.Devices.Enumeration;
 using Windows.Media.Capture;
+using Windows.Media.Devices;
 using Windows.Media.MediaProperties;
-using Windows.Storage.Streams;
 using Windows.Storage;
+using Windows.Storage.Streams;
 using Windows.UI.Xaml.Controls;
-using System.Threading;
-using System.Timers;
 
 namespace SampleMediaCapture
 {
@@ -46,6 +48,7 @@ namespace SampleMediaCapture
         //MediaCaptureWPF  https://github.com/mmaitre314/MediaCaptureWPF   （Apache-2.0协议）
 
         public MediaCapture mCaptue;
+        VideoDeviceController videoController;
         public CapturePreview cPreview;
         private StorageFolder cFolder = null;
         private bool isRecording = false;
@@ -58,8 +61,8 @@ namespace SampleMediaCapture
 
         public MainWindow()
         {
-            InitializeComponent();            
-
+            InitializeComponent();
+            CameraInit();
             //设置时间间隔ms
             int interval = 10;
             recorderTimer = new System.Timers.Timer(interval);
@@ -76,6 +79,30 @@ namespace SampleMediaCapture
         }
 
 
+        int CurrentCamId = 0;
+        private async void CameraInit()
+        {
+            try
+            {
+                mCaptue = new MediaCapture();
+                var videos = await DeviceInformation.FindAllAsync(DeviceClass.VideoCapture);//获取所有摄像头
+                foreach (var video in videos)
+                {
+                    System.Windows.Controls.ComboBoxItem comboBoxItem = new System.Windows.Controls.ComboBoxItem();
+                    comboBoxItem.Content = video.Name;
+                    comboBoxItem.Tag = video.Id;
+                    cbCam.Items.Add(comboBoxItem);
+                }
+                cbCam.SelectedIndex = 0;
+
+                tbRecord.Text = "设备加载成功，总计" + videos.Count + "个摄像头";
+            }
+            catch (Exception ex)
+            {
+                tbRecord.Text = "设备加载失败：" + ex.Message;
+            }
+        }
+
         private void recorderTimer_Tick(object sender, System.Timers.ElapsedEventArgs e)
         {
             //System.Timers.Timer 计时不准确，只能用本地时钟对比时差
@@ -91,68 +118,144 @@ namespace SampleMediaCapture
         {
             btnOpen.IsEnabled = false;
 
-
-            mCaptue = new MediaCapture();
-            await mCaptue.InitializeAsync(new MediaCaptureInitializationSettings
+            try
             {
-                StreamingCaptureMode = StreamingCaptureMode.Video // No audio
-            });
-
-            cPreview = new CapturePreview(mCaptue);
-            imgPreview.Source = cPreview;
-            await cPreview.StartAsync();
-
-            //搜索设备所有分辨率
-            IEnumerable<StreamResolution> allVideoProperties = mCaptue.VideoDeviceController.GetAvailableMediaStreamProperties(MediaStreamType.VideoRecord).Select(x => new StreamResolution(x));
-
-            //查询当前分辨率
-            StreamResolution previewProperties = new StreamResolution(mCaptue.VideoDeviceController.GetMediaStreamProperties(MediaStreamType.VideoPreview));
-
-            // Get all formats that have the same-ish aspect ratio as the preview
-            // Allow for some tolerance in the aspect ratio comparison
-            const double ASPECT_RATIO_TOLERANCE = 0.015;
-            var matchingFormats = allVideoProperties;//.Where(x => Math.Abs(x.AspectRatio - previewProperties.AspectRatio) < ASPECT_RATIO_TOLERANCE);
-
-            // Order them by resolution then frame rate
-            allVideoProperties = matchingFormats.OrderByDescending(x => x.Height * x.Width).ThenByDescending(x => x.FrameRate);
-
-
-            cbVideo.Items.Clear();
-            int _index = 0;
-            foreach (var property in allVideoProperties)
-            {
-                System.Windows.Controls.ComboBoxItem comboBoxItem = new System.Windows.Controls.ComboBoxItem();
-                comboBoxItem.Content = property.GetFriendlyName();
-                comboBoxItem.Tag = property;
-                cbVideo.Items.Add(comboBoxItem);
-
-                if(previewProperties.GetFriendlyName() == property.GetFriendlyName())
+                var videos = await DeviceInformation.FindAllAsync(DeviceClass.VideoCapture);//获取所有摄像头
+                await mCaptue.InitializeAsync(new MediaCaptureInitializationSettings
                 {
-                    cbVideo.SelectedIndex = _index;
-                }
-                _index++;
-            }
+                    VideoDeviceId = videos[CurrentCamId].Id, //选择指定摄像头id
+                    StreamingCaptureMode = StreamingCaptureMode.Video // No audio
+                });
 
-            //改变ui内容
-            cbVideo.IsEnabled = true;
-            btnPhoto.IsEnabled = true;
-            btnRecord.IsEnabled = true;
+
+                // 获取视频设备控制器 
+                videoController = mCaptue.VideoDeviceController;
+
+                if (videoController.Brightness.Capabilities.Supported)
+                {
+                    // 亮度可调 
+                    System.Diagnostics.Debug.WriteLine("亮度可调");
+                }
+                else
+                {
+                    // 亮度不可调   
+                    System.Diagnostics.Debug.WriteLine("亮度不可调");
+                }
+                if (videoController.Contrast.Capabilities.Supported)
+                {
+                    // 对比度可调
+                    System.Diagnostics.Debug.WriteLine("对比度可调");
+                }
+                else
+                {
+                    // 对比度不可调
+                    System.Diagnostics.Debug.WriteLine("对比度不可调");
+                }
+
+
+                if (videoController.WhiteBalance.Capabilities.Supported)
+                {
+                    //白平衡可调
+                    System.Diagnostics.Debug.WriteLine("白平衡可调");
+                }
+                else
+                {
+                    //白平衡不可调
+                    System.Diagnostics.Debug.WriteLine("白平衡不可调");
+                }
+
+                if (videoController.Hue.Capabilities.Supported)
+                {
+                    //色调可调
+                    System.Diagnostics.Debug.WriteLine("色调可调");
+                }
+                else
+                {
+                    //色调不可调
+                    System.Diagnostics.Debug.WriteLine("色调不可调");
+                }
+
+
+
+                cPreview = new CapturePreview(mCaptue);
+                imgPreview.Source = cPreview;
+                await cPreview.StartAsync();
+
+                //搜索设备所有分辨率
+                IEnumerable<StreamResolution> allVideoProperties = mCaptue.VideoDeviceController.GetAvailableMediaStreamProperties(MediaStreamType.VideoRecord).Select(x => new StreamResolution(x));
+
+                //查询当前分辨率
+                StreamResolution previewProperties = new StreamResolution(mCaptue.VideoDeviceController.GetMediaStreamProperties(MediaStreamType.VideoPreview));
+
+                // Get all formats that have the same-ish aspect ratio as the preview
+                // Allow for some tolerance in the aspect ratio comparison
+                const double ASPECT_RATIO_TOLERANCE = 0.015;
+                var matchingFormats = allVideoProperties;//.Where(x => Math.Abs(x.AspectRatio - previewProperties.AspectRatio) < ASPECT_RATIO_TOLERANCE);
+
+                // Order them by resolution then frame rate
+                allVideoProperties = matchingFormats.OrderByDescending(x => x.Height * x.Width).ThenByDescending(x => x.FrameRate);
+
+
+                //按分辨率由高到低排序
+                allVideoProperties = allVideoProperties.OrderByDescending(x => x.Height * x.Width).ThenByDescending(x => x.FrameRate);
+                bool Selected = false; //是否切换了分辨率
+
+                cbVideo.Items.Clear();
+                int _index = 0;
+                foreach (var property in allVideoProperties)
+                {
+                    System.Windows.Controls.ComboBoxItem comboBoxItem = new System.Windows.Controls.ComboBoxItem();
+                    comboBoxItem.Content = property.GetFriendlyName();
+                    comboBoxItem.Tag = property;
+                    cbVideo.Items.Add(comboBoxItem);
+
+                    //if(previewProperties.GetFriendlyName() == property.GetFriendlyName())
+                    //{
+                    //    cbVideo.SelectedIndex = _index;
+                    //}
+
+                    if (!Selected) //选择最高的分辨率
+                    {
+                        await mCaptue.VideoDeviceController.SetMediaStreamPropertiesAsync(MediaStreamType.VideoRecord, property.EncodingProperties);
+                        Selected = true;
+                        cbVideo.SelectedIndex = _index;
+                    }
+
+                    _index++;
+                }
+
+                //改变ui内容
+                cbVideo.IsEnabled = true;
+                btnPhoto.IsEnabled = true;
+                btnRecord.IsEnabled = true;
+            }
+            catch (Exception ex)
+            {
+                tbRes.Text = ex.Message;
+            }          
         }
 
         private async void cbVideo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
         {
             if (cbVideo.SelectedIndex > -1)
             {
-                var selectedItem = (sender as System.Windows.Controls.ComboBox).SelectedItem as System.Windows.Controls.ComboBoxItem;
-                var encodingProperties = (selectedItem.Tag as StreamResolution).EncodingProperties;
+                try
+                {
+                    var selectedItem = (sender as System.Windows.Controls.ComboBox).SelectedItem as System.Windows.Controls.ComboBoxItem;
+                    var encodingProperties = (selectedItem.Tag as StreamResolution).EncodingProperties;
 
-                await mCaptue.VideoDeviceController.SetMediaStreamPropertiesAsync(MediaStreamType.VideoRecord, encodingProperties);
+                    await mCaptue.VideoDeviceController.SetMediaStreamPropertiesAsync(MediaStreamType.VideoRecord, encodingProperties);
 
-                //获取当前分辨率
-                var props = (VideoEncodingProperties)mCaptue.VideoDeviceController.GetMediaStreamProperties(MediaStreamType.VideoPreview);
-                string tmpResolution = props.Width.ToString() + "x" + props.Height.ToString();
+                    //获取当前分辨率
+                    var props = (VideoEncodingProperties)mCaptue.VideoDeviceController.GetMediaStreamProperties(MediaStreamType.VideoPreview);
+                    string tmpResolution = props.Width.ToString() + "x" + props.Height.ToString();
 
-                tbRecord.Text = tmpResolution;
+                    tbRes.Text = tmpResolution;
+                }
+                catch (Exception ex) { 
+                    tbRes.Text = "切换分辨率失败：" + ex.Message; 
+                }
+
             }
         }
 
@@ -200,26 +303,32 @@ namespace SampleMediaCapture
                 }
                 catch (Exception ex)
                 {
-                    // File I/O errors are reported as exceptions.
+                    tbRecord.Text = "开启录像失败！" + ex.Message;
                 }
             }
             else
             {
-                // Reflect the changes in UI and stop recording
-                recordState = "录像停止 ";
-                btnRecord.Content = "开始录像";
-                isRecording = false;
 
-                recorderTimer.Stop();
-                await mCaptue.StopRecordAsync();
+                try
+                {
+                    // Reflect the changes in UI and stop recording
+                    recordState = "录像停止 ";
+                    btnRecord.Content = "开始录像";
+                    isRecording = false;
 
-                TimeSpan temp = TimeSpan.FromTicks(DateTime.Now.Ticks - startTime.Ticks);
-                tbRecord.Text = recordState + string.Format("{0:00}:{1:00}:{2:00}", temp.Minutes, temp.Seconds, temp.Milliseconds / 10);
+                    recorderTimer.Stop();
+                    await mCaptue.StopRecordAsync();
 
-                cbVideo.IsEnabled = true;
-                btnPhoto.IsEnabled = true;
+                    TimeSpan temp = TimeSpan.FromTicks(DateTime.Now.Ticks - startTime.Ticks);
 
-                //MessageBox.Show("视频已保存在'我的图片\_SampleMediaCapture'之中");
+                    cbVideo.IsEnabled = true;
+                    btnPhoto.IsEnabled = true;
+                    tbRecord.Text = "录像成功！视频已保存在'我的图片\\_SampleMeidaCaptureOut'之中，时长：" + string.Format("{0:00}:{1:00}:{2:00}", temp.Minutes, temp.Seconds, temp.Milliseconds / 10);
+                }
+                catch (Exception ex) {
+                    tbRecord.Text = "录像失败！" + ex.Message;
+                }
+
             }
         }
 
@@ -237,16 +346,22 @@ namespace SampleMediaCapture
                 var picturesLibrary = await StorageLibrary.GetLibraryAsync(KnownLibraryId.Pictures);
                 // Fall back to the local app storage if the Pictures Library is not available
                 cFolder = picturesLibrary.SaveFolder ?? ApplicationData.Current.LocalFolder;
-                // Take and save the photo
-                var file = await cFolder.CreateFileAsync( FileName, CreationCollisionOption.GenerateUniqueName);
-                await mCaptue.CapturePhotoToStorageFileAsync(ImageEncodingProperties.CreateJpeg(), file);
-                
-                //MessageBox.Show("照片已保存在'我的图片\_SampleMediaCapture'之中");
+
+                var picFile = await cFolder.CreateFileAsync("_SampleMeidaCaptureOut\\" + FileName, CreationCollisionOption.GenerateUniqueName);
+
+                await mCaptue.CapturePhotoToStorageFileAsync(ImageEncodingProperties.CreateJpeg(), picFile);
+                tbRecord.Text = "拍照成功！照片已保存在'我的图片\\_SampleMeidaCaptureOut'之中";
             }
             catch (Exception ex)
             {
                 //出错处理
+                tbRecord.Text = "拍照失败！" + ex.Message;
             }
+        }
+
+        private void cbCam_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            CurrentCamId = cbCam.SelectedIndex;
         }
     }
 }
